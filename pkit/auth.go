@@ -23,24 +23,34 @@ func NewAuthService(config *Config) *AuthService {
 
 func (a *AuthService) GetClient(ctx context.Context) (*http.Client, error) {
 	tok, err := a.tokenFromFile()
-	if err != nil || !tok.Valid() {
-		if tok != nil && tok.RefreshToken != "" {
-			config, err := a.getOAuthConfig()
-			if err != nil {
-				return nil, err
-			}
-			tok, err = a.refreshToken(config, tok)
-			if err == nil {
-				// a.saveToken(tok)
-				a.saveCredentialsWithToken(tok, a.config.Google.Auth.TokenFile)
-			}
-		}
-		tok, err = a.runLocalServer()
+	if err == nil && tok.Valid() {
+		config, err := a.getOAuthConfig()
 		if err != nil {
 			return nil, err
 		}
-		a.saveCredentialsWithToken(tok, a.config.Google.Auth.TokenFile)
+		return config.Client(ctx, tok), nil
 	}
+
+	// Try refresh if we have a refresh token
+	if tok != nil && tok.RefreshToken != "" {
+		config, err := a.getOAuthConfig()
+		if err != nil {
+			return nil, err
+		}
+		newTok, refreshErr := a.refreshToken(config, tok)
+		if refreshErr == nil {
+			a.saveCredentialsWithToken(newTok, a.config.Google.Auth.TokenFile)
+			return config.Client(ctx, newTok), nil
+		}
+		fmt.Printf("Token refresh failed: %v, re-authenticating...\n", refreshErr)
+	}
+
+	// Fall back to browser login
+	tok, err = a.runLocalServer()
+	if err != nil {
+		return nil, err
+	}
+	a.saveCredentialsWithToken(tok, a.config.Google.Auth.TokenFile)
 
 	config, err := a.getOAuthConfig()
 	if err != nil {
@@ -146,7 +156,7 @@ func (a *AuthService) saveCredentialsWithToken(token *oauth2.Token, filename str
 	f, err := os.OpenFile(filename, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		fmt.Printf("Unable to cache oauth token: %v", err)
-		return
+		return err
 	}
 	defer f.Close()
 	return json.NewEncoder(f).Encode(combined)

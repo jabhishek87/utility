@@ -12,6 +12,7 @@ import (
 var (
 	version    = "dev"
 	configPath string
+	account    string
 	config     *Config
 )
 
@@ -56,6 +57,9 @@ var rootCmd = &cobra.Command{
 			fmt.Printf("Error loading config: %v\n", err)
 			os.Exit(1)
 		}
+		if account != "" {
+			config.Google.Auth.TokenFile = fmt.Sprintf("token_%s.json", account)
+		}
 	},
 }
 
@@ -72,6 +76,28 @@ var deleteSpamCmd = &cobra.Command{
 		err = trashSpamMessages(client, config)
 		if err != nil {
 			fmt.Printf("Error trashing spam messages: %v\n", err)
+			os.Exit(1)
+		}
+	},
+}
+
+var (
+	unreadFrom     string
+	unreadMarkRead bool
+)
+
+var unreadCmd = &cobra.Command{
+	Use:   "unread",
+	Short: "Show unread emails grouped by sender with counts (optionally mark them read)",
+	Run: func(cmd *cobra.Command, args []string) {
+		authService := NewAuthService(config)
+		client, err := authService.GetClient(context.Background())
+		if err != nil {
+			fmt.Printf("Authentication failed: %v\n", err)
+			os.Exit(1)
+		}
+		if err := unreadSummary(client, unreadFrom, unreadMarkRead); err != nil {
+			fmt.Printf("Error: %v\n", err)
 			os.Exit(1)
 		}
 	},
@@ -101,18 +127,16 @@ var createTokenCmd = &cobra.Command{
 	Short: "Create Google API token file with specified filename",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		authService := NewAuthService(config)
+		os.Remove(config.Google.Auth.TokenFile)
 		
-		tok, err := authService.tokenFromFile()
-		if err != nil || !tok.Valid() {
-			_, err = authService.GetClient(context.Background())
-			if err != nil {
-				fmt.Printf("Authentication failed: %v\n", err)
-				os.Exit(1)
-			}
-			tok, _ = authService.tokenFromFile()
+		authService := NewAuthService(config)
+		_, err := authService.GetClient(context.Background())
+		if err != nil {
+			fmt.Printf("Authentication failed: %v\n", err)
+			os.Exit(1)
 		}
 		
+		tok, _ := authService.tokenFromFile()
 		err = authService.saveCredentialsWithToken(tok, args[0])
 		if err != nil {
 			fmt.Printf("Error creating credentials file: %v\n", err)
@@ -125,6 +149,10 @@ var createTokenCmd = &cobra.Command{
 
 func init() {
 	rootCmd.PersistentFlags().StringVarP(&configPath, "config", "c", "config.yaml", "path to config file")
+	rootCmd.PersistentFlags().StringVarP(&account, "account", "a", "", "account name (uses token_<account>.json)")
+	unreadCmd.Flags().StringVarP(&unreadFrom, "from", "f", "", "only consider unread mail from this sender")
+	unreadCmd.Flags().BoolVarP(&unreadMarkRead, "mark-read", "m", false, "mark the listed unread messages as read")
+	rootCmd.AddCommand(unreadCmd)
 	rootCmd.AddCommand(deleteSpamCmd)
 	rootCmd.AddCommand(downloadDriveCmd)
 	rootCmd.AddCommand(createTokenCmd)

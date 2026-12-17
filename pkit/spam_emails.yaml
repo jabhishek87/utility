@@ -9,6 +9,8 @@ spam_emails:
   - hello@updates.rapido.bike
   - update@delivery.starquik.com
   - expertspeak@techgig.com
+  - newsletter@techgig.com
+  - promotion@techgig.com
   - sandeep.jethwani@dezerv.in
   - support@instacuppastore.com
   - noreply@info.tataneu.com
@@ -29,16 +31,17 @@ spam_emails:
   - arcade-noreply@google.com
   - alerts@axisbank.com
   - alerts@info.netmeds.com
+  - info@connect.netmeds.com
   - info@easemytrip.com
   - learn@7prosper.in
   - info@mailer.smallcase.com
   - info@digital.axisbankmail.com
   - noreply@info.tataneu.com
   - no-reply@swiggy.in
+  - noreply@swiggy.in
   - noreply@lendenclub.com
   - digitaldeepakblog@substack.com
   - noreply@paytmoffers.in
-  - promotion@techgig.com
   - linkedin@e.linkedin.com
   - noreply@email.tataneu.com
   - research@team.tejimandi.com
@@ -46,6 +49,7 @@ spam_emails:
   - updates@tajhotels.com
   - feedback+customerio@warp.dev
   - info@content.goibibo.com
+  - noreply@update.goibibo.com
   - info@openstack.org
   - alwaysyoufirst@emailer.idfcfirstbank.com
   - noreply@goqii.com
@@ -54,6 +58,7 @@ spam_emails:
   - alerts@bigbasket.com
   - alert@info.bigbasket.com
   - noreply@notify.bigbasket.com
+  - noreply@groww.in
   - noreply@daily.digest.groww.in
   - axismf@kfintech.com
   - enq_D@camsonline.com
@@ -125,6 +130,13 @@ spam_emails:
   - sandeep@coachsandeepkhaira.com
   - guardianonebygrayquest@grayquest.com
   - kea@news.email.ikea.in
+  - alerts@axis.bank.in
+  - noreply@promo.airindiaexpress.com
+  - communication@iciciprulife.com
+  - no-reply@instamart.in>
+  - no-reply@spotify.com
+  - communications@updates.successgyan.com
+  - offers@topcashback.com
 
 # optinal
   # - updates@updates.indmoney.com
@@ -137,3 +149,6 @@ spam_emails:
   # - from@cred.club
   # - saurabh.jain@stablemoney.in
   # - updates@allevents.in
+
+# check
+  # - jobalerts-noreply@linkedin.com
